@@ -1,0 +1,71 @@
+ServerTCP
+
+import socket
+
+serverName = "127.0.0.1"
+serverPort = 12530
+
+serverSocket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+serverSocket.bind((serverName, serverPort))
+serverSocket.listen(1)
+
+print("The server is ready to receive")
+
+while True:
+    connectionSocket, addr = serverSocket.accept()
+
+    filename = connectionSocket.recv(1024).decode()
+
+    try:
+        with open(filename, "r") as file:
+            filecontents = file.read(1024)
+
+        connectionSocket.sendall(filecontents.encode())
+        print("File contents sent successfully")
+
+    except FileNotFoundError:
+        connectionSocket.sendall("File not found".encode())
+
+    finally:
+        connectionSocket.close()
+
+    break
+
+serverSocket.close()
+print("Server connection closed")
+
+
+ClientTCP
+
+import socket
+
+serverName = "127.0.0.1"
+serverPort = 12530
+
+clientSocket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+clientSocket.connect((serverName, serverPort))
+
+filename = input("Enter file name: ")
+clientSocket.send(filename.encode())
+
+filecontents = clientSocket.recv(1024).decode()
+print("From Server:", filecontents)
+
+clientSocket.close()
+
+OUTPUT:
+ServerTCP
+The server is ready to receive
+File contents sent successfully
+Server connection closed
+ClientTCP
+Enter file name: sample.txt
+
+From Server: Hello from the TCP server!
+
+This is a sample text file used to test the TCP client-server program.
+The client sends this filename to the server, and the server returns
+the contents of this file.
+
+ 
+
